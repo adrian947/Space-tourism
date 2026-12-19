@@ -1,12 +1,6 @@
 @use "variables" as v;
 
 /** Media Queries **/
-@mixin mobile {
-  @media (min-width: v.$phone) {
-    @content;
-  }
-}
-
 @mixin tablet {
   @media (min-width: v.$tablet) {
     @content;
@@ -19,8 +13,60 @@
   }
 }
 
-@mixin grid($col, $space) {
-  display: grid;
-  gap: $space;
-  grid-template-columns: repeat($col, 1fr);
+@mixin mobile-only {
+  @media (max-width: #{v.$tablet - 1px}) {
+    @content;
+  }
+}
+
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+/** Responsive background with AVIF -> WebP -> JPG negotiation **/
+@mixin bg-set($base) {
+  background-image: url("#{$base}.jpg");
+  background-image: image-set(
+    url("#{$base}.avif") type("image/avif"),
+    url("#{$base}.webp") type("image/webp"),
+    url("#{$base}.jpg") type("image/jpeg")
+  );
+}
+
+@mixin page-bg($page) {
+  $b: "/assets/#{$page}/background-#{$page}";
+  @include bg-set("#{$b}-mobile");
+  @include tablet {
+    @include bg-set("#{$b}-tablet");
+  }
+  @include desktop {
+    @include bg-set("#{$b}-desktop");
+  }
+}
+
+/** Typography presets (Frontend Mentor design system) **/
+@mixin nav-text {
+  font-family: v.$font-nav;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+}
+
+@mixin display {
+  font-family: v.$font-display;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: v.$white;
+}
+
+@mixin button-reset {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }

@@ -1,0 +1,91 @@
+@use "sass:math";
+@use "sass:string";
+@use "../base/mixins" as m;
+
+/* Parallax starfield generated at build time: three layers of box-shadow
+   dots drifting at different speeds. Pure CSS, GPU-composited transforms. */
+
+$field: 2400;
+
+@function star-field($count, $color: #fff) {
+  $value: "#{math.random($field)}px #{math.random($field)}px #{$color}";
+  @for $i from 2 through $count {
+    $value: "#{$value}, #{math.random($field)}px #{math.random($field)}px #{$color}";
+  }
+  @return string.unquote($value);
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.7;
+  transform: translate3d(calc(var(--px, 0) * -40px), calc(var(--py, 0) * -40px), 0);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 1s, opacity 1s;
+
+  &__layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    background: transparent;
+    will-change: transform;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: #{$field}px;
+      left: 0;
+      width: inherit;
+      height: inherit;
+      border-radius: inherit;
+      box-shadow: inherit;
+    }
+
+    &--sm {
+      width: 1px;
+      height: 1px;
+      box-shadow: star-field(220, rgba(255, 255, 255, 0.7));
+      @include m.motion {
+        animation: drift 180s linear infinite;
+      }
+    }
+    &--md {
+      width: 2px;
+      height: 2px;
+      box-shadow: star-field(70, rgba(208, 214, 249, 0.8));
+      @include m.motion {
+        animation: drift 120s linear infinite, twinkle 5s ease-in-out infinite alternate;
+      }
+    }
+    &--lg {
+      width: 3px;
+      height: 3px;
+      box-shadow: star-field(24, #fff);
+      filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9));
+      @include m.motion {
+        animation: drift 80s linear infinite, twinkle 3.5s ease-in-out infinite alternate;
+      }
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-#{$field}px);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}

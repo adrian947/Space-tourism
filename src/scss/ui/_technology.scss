@@ -1,109 +1,165 @@
 @use "../base/variables" as v;
 @use "../base/mixins" as m;
+
+/* Mobile/tablet: image runs edge to edge. Desktop: the whole set
+   (numbers · text · image) is centred inside the 1110px grid. */
 .tech {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-areas:
+    "media"
+    "nav"
+    "info";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  align-content: space-evenly;
+  text-align: center;
+  gap: clamp(0.75rem, 3vh, 2.75rem);
+  margin-top: clamp(0.75rem, 3vh, 2rem);
+
   @include m.desktop {
-    display: flex;
-    flex-direction: row-reverse;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "nav info media";
+    grid-template-rows: auto;
+    align-items: center;
+    align-content: center;
+    justify-items: start;
+    text-align: left;
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    margin-top: 0;
   }
 
-  &__image {
-    @include m.tablet {
-      height: 18rem;
-      width: 100%;
-    }
+  &__media {
+    grid-area: media;
+    position: relative;
+    justify-self: stretch;
+    margin-inline: calc(50% - 50vw);
+    /* explicit height (not aspect-ratio) so the grid row matches the full-bleed width */
+    height: min(310px, 24vh, 40.4vw);
+    overflow: hidden;
+
     @include m.desktop {
-      height: 515px;
-      width: 527px;
+      margin-inline: 0;
+      height: min(527px, 62vh);
+      aspect-ratio: 515 / 527;
+      overflow: visible;
+      justify-self: end;
+    }
+
+    /* Offset hairline frame: gives the photo a "viewport" feel */
+    &::before {
+      @include m.desktop {
+        content: "";
+        position: absolute;
+        inset: 18px -18px -18px 18px;
+        border: 1px solid v.$line;
+        pointer-events: none;
+      }
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 60px 10px rgba(11, 13, 23, 0.55);
     }
   }
 
-  &__numberButtons {
+  /* Cross-fade with a subtle Ken Burns zoom */
+  &__image {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.9s v.$ease-out;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.1);
+      transition: transform 1.6s v.$ease-out;
+    }
+
+    &.is-active {
+      opacity: 1;
+
+      img {
+        transform: none;
+      }
+    }
+  }
+
+  &__nav {
+    grid-area: nav;
     display: flex;
-    justify-content: space-around;
-    max-width: 220px;
-    margin: 0 auto;
-    margin-top: 1.5rem;
+    gap: 1rem;
+
     @include m.desktop {
       flex-direction: column;
-      margin: 0;
-      margin-left: 10%;
-      gap: 4rem;
-      justify-content: center;
-      order: 3;
-      
+      gap: clamp(1rem, 4vh, 2rem);
     }
   }
 
-  &__button {
-    width: 52px;
-    height: 52px;
-    padding: 1rem;
-    border: 1px solid v.$gray;
+  &__btn {
+    @include m.button-reset;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background-color: #000;
-    color: #fff;
-    transition: all .3s linear;
-    @include m.desktop{ 
-      width: 62px;
-      height: 62px;
-      font-size: 1.2rem;
-     }
-     &:hover{
-      border: 1px solid #fff;
-     }
+    border: 1px solid v.$line;
+    font-family: v.$font-display;
+    font-size: 1rem;
+    letter-spacing: 0.0625em;
+    color: v.$white;
+    transition: border-color 0.3s, background-color 0.4s, color 0.4s, box-shadow 0.4s;
+
+    @include m.tablet {
+      width: clamp(48px, 7vh, 60px);
+      font-size: 1.5rem;
+    }
+    @include m.desktop {
+      width: clamp(56px, 9vh, 80px);
+      font-size: 2rem;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: v.$white;
+    }
+
+    &.is-active {
+      background: v.$white;
+      border-color: v.$white;
+      color: v.$black;
+      box-shadow: 0 0 30px rgba(208, 214, 249, 0.35);
+    }
   }
 
-  &__terminology {
-    color: v.$text;
-    font-size: 1.6rem;
-    text-transform: uppercase;
-    text-align: center;
-    margin-top: 2rem;
-    font-family: v.$font_barlow-condensed;
-    @include m.desktop{ 
-      text-align: start;
-     }
+  &__info {
+    grid-area: info;
+    max-width: 458px;
+
+    @include m.desktop {
+      max-width: 470px;
+    }
   }
 
   &__name {
-    color: #fff;
-    text-transform: uppercase;
-    text-align: center;
-    margin-top: 1rem;
-    font-size: 2rem;
-    @include m.desktop{ 
-      text-align: start;
-      font-size: 3rem;
-     }
-  }
-  &__description {
-    color: v.$text;
-    text-align: center;
-    max-width: 90%;
-    margin: 1rem auto;
-    font-size: 1rem;
-    line-height: 1.6;
+    @include m.display;
+    font-size: 1.5rem;
+    margin: 0.6rem 0 clamp(0.5rem, 2vh, 1rem);
 
     @include m.tablet {
-      max-width: 60%;
-      font-size: 1rem;
+      font-size: clamp(2rem, 5vh, 2.5rem);
     }
-    @include m.desktop{ 
-      text-align: start;
-      margin: 0;
-      margin: 2rem 0;
-     }
-  }
-  &__active {
-    background-color: #fff;
-    color: #000;
-  }
-  &__info{
-    @include m.desktop{ 
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      margin-left: 4rem;      
-     }
+    @include m.desktop {
+      font-size: clamp(2.5rem, 7vh, 3.5rem);
+      margin: 0.7rem 0 1.1rem;
+    }
   }
 }

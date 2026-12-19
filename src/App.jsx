@@ -1,12 +1,7 @@
 import { Navigation } from "./routes/Navigation";
 
-
 function App() {
-  return (
-    <div>
-      <Navigation />
-    </div>
-  );
+  return <Navigation />;
 }
 
 export default App;

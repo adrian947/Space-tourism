@@ -1,0 +1,207 @@
+@use "../base/variables" as v;
+@use "../base/mixins" as m;
+
+.crew-page {
+  @include m.tablet {
+    padding-bottom: 0 !important;
+  }
+}
+
+.crew {
+  flex: 1;
+  display: grid;
+  grid-template-areas:
+    "media"
+    "dots"
+    "info";
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+  justify-items: center;
+  text-align: center;
+  margin-top: clamp(0.75rem, 3vh, 2rem);
+  touch-action: pan-y;
+  user-select: none;
+
+  @include m.tablet {
+    grid-template-areas:
+      "info"
+      "dots"
+      "media";
+    grid-template-rows: auto auto minmax(0, 1fr);
+    margin-top: clamp(1rem, 5vh, 3.75rem);
+  }
+  @include m.desktop {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "info media"
+      "dots media";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 568px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: start;
+    text-align: left;
+    margin-top: 0;
+    column-gap: 2rem;
+  }
+
+  &__info {
+    grid-area: info;
+    max-width: 458px;
+    margin-top: clamp(0.75rem, 2.5vh, 2rem);
+
+    @include m.tablet {
+      margin-top: 0;
+    }
+    @include m.desktop {
+      max-width: 488px;
+      align-self: center;
+    }
+  }
+
+  &__role {
+    @include m.display;
+    display: block;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.5);
+
+    @include m.tablet {
+      font-size: 1.5rem;
+    }
+    @include m.desktop {
+      font-size: 2rem;
+    }
+  }
+
+  &__name {
+    @include m.display;
+    display: block;
+    font-size: 1.5rem;
+    margin: 0.5rem 0 clamp(0.5rem, 2vh, 1rem);
+
+    @include m.tablet {
+      font-size: clamp(2rem, 5vh, 2.5rem);
+    }
+    @include m.desktop {
+      font-size: clamp(2.5rem, 7vh, 3.5rem);
+      margin: 0.9rem 0 clamp(1rem, 3vh, 1.7rem);
+    }
+  }
+
+  /* Dots: active one stretches into a pill that fills with the autoplay timer */
+  &__dots {
+    grid-area: dots;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: clamp(0.75rem, 3vh, 2rem);
+
+    @include m.tablet {
+      margin: clamp(1rem, 4vh, 2.5rem) 0;
+    }
+    @include m.desktop {
+      gap: 1.5rem;
+      margin: 0 0 clamp(2rem, 10vh, 6rem);
+    }
+  }
+
+  &__dot {
+    @include m.button-reset;
+    position: relative;
+    overflow: hidden;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.17);
+    transition: width 0.5s v.$ease-out, background-color 0.3s;
+
+    @include m.desktop {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: v.$white;
+      border-radius: inherit;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    &.is-active {
+      width: 32px;
+      background: rgba(255, 255, 255, 0.35);
+
+      @include m.desktop {
+        width: 48px;
+      }
+
+      &::after {
+        transform: scaleX(1);
+        animation: fill var(--autoplay, 8s) linear both;
+      }
+    }
+  }
+
+  &.is-paused &__dot.is-active::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  /* Portraits stacked and cross-faded, feet fading into the page */
+  &__media {
+    grid-area: media;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 140px;
+    max-height: 260px;
+    border-bottom: 1px solid v.$line-soft;
+
+    @include m.tablet {
+      max-height: 560px;
+      min-height: 0;
+      border-bottom: 0;
+    }
+    @include m.desktop {
+      max-height: 712px;
+      align-self: end;
+    }
+  }
+
+  &__portrait {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    transition: opacity 0.8s v.$ease-out, transform 1s v.$ease-out;
+    pointer-events: none;
+
+    &.is-active {
+      opacity: 1;
+      transform: none;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 85%, transparent 100%);
+    }
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

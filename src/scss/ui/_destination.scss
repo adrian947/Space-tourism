@@ -1,0 +1,156 @@
+@use "../base/variables" as v;
+@use "../base/mixins" as m;
+
+.destination {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  align-content: space-evenly;
+  gap: clamp(0.75rem, 3vh, 1.625rem);
+  margin-top: clamp(0.5rem, 3vh, 2rem);
+
+  @include m.tablet {
+    gap: clamp(1rem, 4vh, 3.3rem);
+  }
+  @include m.desktop {
+    grid-template-columns: 1fr minmax(0, 445px);
+    align-items: center;
+    align-content: center;
+    justify-items: start;
+    text-align: left;
+    column-gap: 6rem;
+    margin-top: 0;
+  }
+
+  &__visual {
+    position: relative;
+    width: min(150px, 20vh);
+    aspect-ratio: 1;
+
+    @include m.tablet {
+      width: min(300px, 30vh);
+    }
+    @include m.desktop {
+      width: min(445px, 50vh);
+      justify-self: center;
+      align-self: center;
+    }
+
+    /* Atmospheric glow behind the planet */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(208, 214, 249, 0.18) 0%, rgba(208, 214, 249, 0) 65%);
+
+      @include m.motion {
+        animation: breathe 6s ease-in-out infinite alternate;
+      }
+    }
+  }
+
+  /* Stacked planets cross-fade + slight rotation on change */
+  &__planet {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(0.85) rotate(-25deg);
+    transition: opacity 0.8s v.$ease-out, transform 1.2s v.$ease-out;
+
+    &.is-active {
+      opacity: 1;
+      transform: none;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+
+      @include m.motion {
+        animation: spin 240s linear infinite;
+      }
+    }
+  }
+
+  &__content {
+    width: 100%;
+    max-width: 573px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    @include m.desktop {
+      align-items: flex-start;
+    }
+  }
+
+  &__tabs {
+    display: flex;
+    justify-content: center;
+    gap: 1.625rem;
+
+    @include m.tablet {
+      gap: 2.2rem;
+    }
+  }
+
+  &__info {
+    width: 100%;
+  }
+
+  &__name {
+    @include m.display;
+    font-size: clamp(2.75rem, 7vh, 3.5rem);
+    margin: clamp(0.5rem, 2vh, 1.25rem) 0 0.25rem;
+
+    @include m.tablet {
+      font-size: clamp(3.5rem, 8vh, 5rem);
+      margin: clamp(1rem, 3vh, 2rem) 0 0.5rem;
+    }
+    @include m.desktop {
+      font-size: clamp(4rem, 11vh, 6.25rem);
+      margin: clamp(1rem, 3vh, 2.3rem) 0 0.9rem;
+    }
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: clamp(1rem, 3vh, 2rem);
+    padding-top: clamp(1rem, 3vh, 2rem);
+    border-top: 1px solid v.$line-soft;
+
+    @include m.tablet {
+      margin-top: clamp(1.25rem, 4vh, 3rem);
+      padding-top: 1.75rem;
+    }
+    @include m.desktop {
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
+      column-gap: 5rem;
+      margin-top: clamp(1.5rem, 5vh, 3.4rem);
+    }
+  }
+
+  &__value {
+    @include m.display;
+    font-size: clamp(1.375rem, 3.5vh, 1.75rem);
+    margin-top: 0.75rem;
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}

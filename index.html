@@ -2,11 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/src/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Space tourism — pick your destination, meet your crew and discover the technology that will take you there." />
+    <meta name="theme-color" content="#0b0d17" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
 
-  
+    <!-- Fonts: one request, swap to avoid invisible text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow&family=Barlow+Condensed&family=Bellefair&display=swap"
+    />
 
+    <!-- Preload the current page's background (AVIF, one per breakpoint) before CSS/JS discover it -->
+    <script>
+      (function () {
+        var pages = ["home", "destination", "crew", "technology"];
+        var p = (location.pathname.split("/")[1] || "home").toLowerCase();
+        if (pages.indexOf(p) < 0) p = "home";
+        [
+          ["mobile", "(max-width: 767px)"],
+          ["tablet", "(min-width: 768px) and (max-width: 1199px)"],
+          ["desktop", "(min-width: 1200px)"],
+        ].forEach(function (s) {
+          var l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          l.type = "image/avif";
+          l.media = s[1];
+          l.href = "/assets/" + p + "/background-" + p + "-" + s[0] + ".avif";
+          document.head.appendChild(l);
+        });
+      })();
+    </script>
 
     <title>Space tourism</title>
   </head>
